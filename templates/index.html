@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>InfoWorld — AI News & Fake News Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-animated">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <span class="logo-icon">🌐</span>
+        <span class="logo-text">InfoWorld</span>
+      </div>
+      <div class="nav-links">
+        <a href="/" class="nav-link">Home</a>
+      </div>
+      <div class="nav-toggle">☰</div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        From Headlines <span class="highlight">to Facts</span>
+      </h1>
+      <p class="hero-subtitle">Verify news authenticity, explore trending stories, and read in distraction-free reader view</p>
+      
+      <form action="/search" method="POST" class="search-container">
+        <div class="search-wrapper">
+          <input type="text" name="query" class="search-input" placeholder="Search news topics — e.g., Business, AI, Sports, Politics..." required>
+          <button type="submit" class="search-btn">🔍 Search</button>
+        </div>
+      </form>
+
+      <div class="categories">
+        <a href="/topic/business" class="category-chip">💼 Business</a>
+        <a href="/topic/technology" class="category-chip">💻 Technology</a>
+        <a href="/topic/sports" class="category-chip">🏅 Sports</a>
+        <a href="/topic/entertainment" class="category-chip">🎬 Entertainment</a>
+        <a href="/topic/science" class="category-chip">🔬 Science</a>
+        <a href="/topic/health" class="category-chip">🩺 Health</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fake News Detector -->
+  <section class="detector-section">
+    <div class="container">
+      <h2 class="section-title">🕵️ Fake News Detector</h2>
+      <div class="detector-card glass-morphism">
+        <p class="detector-subtitle">Paste a news headline or paragraph to verify authenticity using AI analysis</p>
+        <textarea id="fakeNewsInput" class="detector-textarea" placeholder="Paste news text here..."></textarea>
+        <button id="fakeNewsBtn" class="btn btn-primary">Check Authenticity</button>
+        <div id="fakeNewsResult" class="result-box"></div>
+      </div>
+    </div>
+  </section>
+
+<<<<<<< HEAD
+  <!-- Today's Top 10 (always shown on home AND search/category pages) -->
+  <!-- {% if top10 %}
+  <section id="top10" class="news-section">
+    <div class="container">
+      <h2 class="section-title"><span class="section-emoji">📈</span> Today's Top 10</h2>
+      <div class="news-grid">
+        {% for t in top10 %}
+        <div class="news-card glass-morphism">
+          <div class="card-badge">Top Story</div>
+          <h3 class="card-title">{{ t.title }}</h3>
+          <p class="card-description">{{ t.description or 'No description available.' }}</p>
+          <div class="card-actions">
+            <a href="{{ t.url }}" target="_blank" rel="noopener" class="btn btn-primary">📖 Read Full Article</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %} -->
+
+=======
+>>>>>>> a9211821bfbd2416ed04f5c270a11fc08ed45e32
+  <!-- Search Results / Category Results -->
+  <section class="news-section">
+    <div class="container">
+      <h2 class="section-title">{{ query }}</h2>
+      {% if message %}
+      <div class="message-box">{{ message }}</div>
+      {% endif %}
+      
+      {% if news %}
+      <div class="news-grid">
+        {% for item in news %}
+        <div class="news-card glass-morphism">
+          <div class="card-badge">News</div>
+          <h3 class="card-title">{{ item.title }}</h3>
+          <p class="card-description">{{ item.description or 'No description available.' }}</p>
+          <div class="card-actions">
+            <a href="{{ item.url }}" target="_blank" rel="noopener" class="btn btn-primary">📖 Read Full Article</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>InfoWorld</h4>
+          <p>AI-powered news verification and reader</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Action Button -->
+  <button id="scrollToTop" class="scroll-to-top" title="Back to top">⬆️</button>
+
+  <script>
+    // ============ Fake News Detector ============
+    document.getElementById("fakeNewsBtn").addEventListener("click", async () => {
+      const input = document.getElementById("fakeNewsInput");
+      const resultBox = document.getElementById("fakeNewsResult");
+      const text = input.value.trim();
+      if (!text) {
+        resultBox.innerHTML = '<div class="error">⚠️ Please enter news text.</div>';
+        return;
+      }
+      resultBox.innerHTML = '<div class="loading">🔍 Analyzing with AI...</div>';
+      try {
+        const res = await fetch("/detect_fake", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        const data = await res.json();
+        let html = '<div class="result-text">' + (data.result || "").replace(/\n/g, '<br>') + '</div>';
+        const articles = data.related_articles || [];
+        if (articles.length) {
+          html += '<div class="related-articles"><strong>📰 Related Articles:</strong><ul>';
+          articles.forEach(a => {
+            const title = (a.title || a.url || 'Source');
+            const url = (a.url || '#');
+            html += `<li><a href="${url}" target="_blank" rel="noopener">${title}</a></li>`;
+          });
+          html += '</ul></div>';
+        }
+        resultBox.innerHTML = html;
+      } catch (err) {
+        resultBox.innerHTML = '<div class="error">❌ Failed to analyze. Try again.</div>';
+      }
+    });
+
+    // ============ Scroll to Top ============
+    const scrollToTopBtn = document.getElementById('scrollToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        scrollToTopBtn.classList.add('visible');
+      } else {
+        scrollToTopBtn.classList.remove('visible');
+      }
+    });
+    scrollToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ============ Parallax & Animations ============
+    window.addEventListener('load', () => document.body.classList.add('loaded'));
+    
+    // Card hover tilt effect
+    document.querySelectorAll('.news-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(1000px) rotateX(${y * 5}deg) rotateY(${x * 5}deg) translateZ(10px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+      });
+    });
+
+    // Mobile nav toggle
+    document.querySelector('.nav-toggle').addEventListener('click', () => {
+      document.querySelector('.nav-links').classList.toggle('active');
+    });
+  </script>
+</body>
+</html>
